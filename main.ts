@@ -741,14 +741,17 @@ function solveCube(cube: Cubie): number[] {
   const rotAInv = rotateCubeFacelets(invFacelets, ROT_A);
   const rotBInv = rotateCubeFacelets(invFacelets, ROT_B);
   const idMap = (ms: number[]): number[] => ms;
-  views.push(
-    { cube, unmap: idMap },
-    { cube: inv, unmap: invertMoves },
-    { cube: fromFacelets(rotA) as Cubie, unmap: (ms) => unmapMoves(ms, ROT_A.faceMap) },
-    { cube: fromFacelets(rotAInv) as Cubie, unmap: (ms) => invertMoves(unmapMoves(ms, ROT_A.faceMap)) },
-    { cube: fromFacelets(rotB) as Cubie, unmap: (ms) => unmapMoves(ms, ROT_B.faceMap) },
-    { cube: fromFacelets(rotBInv) as Cubie, unmap: (ms) => invertMoves(unmapMoves(ms, ROT_B.faceMap)) },
-  );
+  // Rotated views are parsed from facelet strings; a null parse (should
+  // never happen for a legal cube) must not poison the view list — skip
+  // that view instead of crashing the whole run.
+  const addView = (parsed: Cubie | null, unmap: (ms: number[]) => number[]): void => {
+    if (parsed !== null) views.push({ cube: parsed, unmap });
+  };
+  views.push({ cube, unmap: idMap }, { cube: inv, unmap: invertMoves });
+  addView(fromFacelets(rotA), (ms) => unmapMoves(ms, ROT_A.faceMap));
+  addView(fromFacelets(rotAInv), (ms) => invertMoves(unmapMoves(ms, ROT_A.faceMap)));
+  addView(fromFacelets(rotB), (ms) => unmapMoves(ms, ROT_B.faceMap));
+  addView(fromFacelets(rotBInv), (ms) => invertMoves(unmapMoves(ms, ROT_B.faceMap)));
   for (let vi = 0; vi < views.length; vi++) {
     if (used >= NODE_BUDGET_PER_CUBE) break;
     if (best !== null && best.length <= GOOD_ENOUGH_LEN) break;

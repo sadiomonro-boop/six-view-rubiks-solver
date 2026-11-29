@@ -32,7 +32,7 @@ Reads `<input>/<id>/cube.txt` (54-letter Kociemba facelet string) and writes
 
 ## Results (local)
 
-- Practice set: **645,000** (10/10 solved; solutions 16–21 moves).
+- Practice set: **645,000** (10/10 solved; solutions 16–22 moves, mean 20.0).
 - Fresh random set (kit generator): **625,260** (10/10 solved).
 - Runtime: ~4 s for a 10-cube set on this VM (limit is 60 s).
 - House baseline (two-phase 1.0.0): 564,967.
